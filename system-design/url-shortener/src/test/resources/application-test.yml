@@ -1,0 +1,17 @@
+app:
+  short-base-url: https://s.example.net
+  id-block-size: 100
+  trust-forwarded-for: true   # tests act as many clients by setting X-Forwarded-For
+  accounts:
+    - api-key: key-42
+      owner-id: 42
+      creates-per-minute: 1000
+    - api-key: key-77
+      owner-id: 77
+      creates-per-minute: 1000
+    - api-key: key-99
+      owner-id: 99
+      creates-per-minute: 3
+logging:
+  level:
+    org.apache.kafka: warn

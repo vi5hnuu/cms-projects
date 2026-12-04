@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: kv-store
+  threads:
+    virtual:
+      enabled: true
+
+server:
+  port: 8080
+
+kv:
+  node-id: n1
+  # id@zone=url for every node; docker-compose.yml sets the six-node list.
+  cluster:
+    - n1@zone-a=http://localhost:8080
+  data-dir: ./data/n1
+  vnodes: 16
+  replicas: 3
+  default-w: 2
+  default-r: 2
+  write-timeout: 1s
+  read-timeout: 1s
+  rpc-timeout: 1s
+  gossip-interval-ms: 500
+  # Cassandra's default phi_convict_threshold; with 500 ms gossip a silent node is judged down after 10-15 s.
+  phi-threshold: 8
+  merkle-depth: 6
+  # Keys resolved with dotted version vectors (siblings); every other key is last write wins.
+  vv-key-pattern: ".*:desired$"
+  tombstone-grace: 1h
+  # false = "periodic" commit-log mode: synced every sync-interval-ms, not on every write.
+  sync-every-write: false
+  sync-interval-ms: 1000
+  hint-replay-interval-ms: 2000
+  repair-interval-ms: 30000
+  compaction-interval-ms: 60000
+  background-jobs: true

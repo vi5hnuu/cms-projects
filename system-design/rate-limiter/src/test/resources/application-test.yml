@@ -1,0 +1,15 @@
+spring:
+  data:
+    redis:
+      # Tests check exact counts; a slow shared CI host must not turn a check into a fail-open.
+      timeout: 2s
+ratelimit:
+  rules: classpath:rules/test.yaml
+  trust-forwarded-for: true   # tests act as several clients by setting X-Forwarded-For
+  api-keys:
+    - {key: k_t1, account: acct_t1, plan: free}
+    - {key: k_t2, account: acct_t2, plan: free}
+    - {key: k_t3, account: acct_t2, plan: free}
+    - {key: k_down, account: acct_down, plan: free}
+    - {key: k_m1, account: acct_m1, plan: load}
+    - {key: k_m2, account: acct_m2, plan: load}

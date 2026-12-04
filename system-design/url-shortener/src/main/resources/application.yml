@@ -1,0 +1,72 @@
+spring:
+  application:
+    name: url-shortener
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/shortener
+    username: shortener
+    password: shortener
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # A cache that is down must not slow redirects: fail fast and fall through to the database.
+      timeout: 250ms
+      connect-timeout: 500ms
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        # The shipper must never hang on an unreachable broker (default is 60 s).
+        max.block.ms: 1000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+        linger.ms: 20
+    consumer:
+      group-id: click-aggregator
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      type: batch
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  short-base-url: http://localhost:8080
+  # Key for the ID -> code permutation. In production it lives in a key management service
+  # and can never be rotated in place (article 287).
+  code-key: "demo key - the real one lives in a key management service"
+  id-block-size: 10000
+  local-cache-ttl: 15s
+  redis-ttl: 5m
+  unknown-codes-per-minute: 30
+  trust-forwarded-for: false
+  admin-key: demo-admin-key
+  blocked-hosts:
+    - malware.example
+    - phish.example.org
+  click-buffer-capacity: 100000
+  accounts:
+    - api-key: demo-key-42
+      owner-id: 42
+      creates-per-minute: 600
+    - api-key: demo-key-77
+      owner-id: 77
+      creates-per-minute: 600

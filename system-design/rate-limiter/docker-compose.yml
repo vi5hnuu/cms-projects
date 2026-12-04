@@ -1,0 +1,51 @@
+# Two instances of the rate limiter sharing one Redis. `docker compose up --build`, then
+# http://localhost:8091 and http://localhost:8092 accept the same API keys and share the same limits.
+# RATELIMIT_STORE=local docker compose up -d  makes each instance count on its own instead.
+x-app: &app
+  # Built once (by app1); app2 runs the same local image.
+  image: rate-limiter:1.0.0
+  pull_policy: never
+  environment:
+    SPRING_DATA_REDIS_HOST: redis
+    RATELIMIT_STORE: ${RATELIMIT_STORE:-redis}
+  depends_on:
+    redis: { condition: service_healthy }
+  healthcheck:
+    # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+  mem_limit: 384m
+
+services:
+  app1:
+    <<: *app
+    build: .
+    pull_policy: build
+    ports: ["8091:8080"]
+  app2:
+    <<: *app
+    ports: ["8092:8080"]
+
+  redis:
+    image: redis:8.12.0
+    # Limiter state only: never evict a counter (an evicted counter is a fresh limit, article 271).
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 192m
+
+  # docker compose run --rm loadtest /v1/uploads k_7f3a 600 http://app1:8080 http://app2:8080
+  loadtest:
+    image: eclipse-temurin:25.0.5.1_2-jdk-noble
+    profiles: [tools]
+    working_dir: /lt
+    volumes: ["./loadtest:/lt:ro"]
+    entrypoint: ["java", "LoadTest.java"]
+    depends_on:
+      app1: { condition: service_healthy }
+      app2: { condition: service_healthy }

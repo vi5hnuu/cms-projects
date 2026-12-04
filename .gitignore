@@ -1,0 +1,4 @@
+*.out
+fig/
+__pycache__/
+.venv/

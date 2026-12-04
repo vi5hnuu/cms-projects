@@ -1,0 +1,33 @@
+# Same shapes as rules/cropwell.yaml, with refill rates so slow (one request per 100 s) that a test's
+# counts never depend on how fast the test machine is.
+- name: free-renders
+  match: {plan: free, endpoint: renders}
+  per: key
+  token_bucket: {rate_per_s: 0.01, burst: 5}
+- name: account-daily
+  match: {plan: free}
+  per: account
+  fixed_window: {limit: 8, window: day}
+- name: anonymous
+  match: {authenticated: false}
+  per: ip64
+  token_bucket: {rate_per_s: 0.01, burst: 3}
+  shadow: true
+- name: sign-in
+  match: {endpoint: sign-in}
+  per: ip64
+  token_bucket: {rate_per_s: 0.01, burst: 3}
+  fail_mode: closed
+# For the multi-instance tests: a larger burst, a sliding window, and a daily total over both.
+- name: load-renders
+  match: {plan: load, endpoint: renders}
+  per: key
+  token_bucket: {rate_per_s: 0.01, burst: 50}
+- name: load-uploads
+  match: {plan: load, endpoint: uploads}
+  per: key
+  sliding_window: {limit: 40, window_s: 86400}
+- name: load-daily
+  match: {plan: load}
+  per: account
+  fixed_window: {limit: 1000, window: day}

@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: web-crawler
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/crawler
+    username: crawler
+    password: crawler
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+crawler:
+  autostart: true
+  data-dir: /data
+  fetch-slots: 16
+  http-proxy: ""
+  politeness:
+    initial-delay: 2s            # article 289: one request every 2 s for a host we know nothing about
+    min-delay: 500ms
+    max-delay: 10m
+    speed-up-step: 250ms
+    healthy-run: 5
+    response-time-factor: 10     # wait at least 10x the last download time
+    slow-response: 1s
+    pause-after-errors: 3
+    pause-base: 1m
+    pause-max: 1h
+  robots-ttl: 24h
+  robots-retry: 1h
+  host-url-budget: 200
+  max-depth: 16
+  max-url-length: 2000
+  max-path-segments: 12
+  revisit:
+    initial: 1d
+    min: 1h
+    max: 30d
+    sitemap: 1h
+  near-duplicate-bits: 3
+  frontier-capacity: 10000
+  loader-interval: 1s

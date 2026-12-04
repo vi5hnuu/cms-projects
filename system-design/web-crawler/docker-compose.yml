@@ -1,0 +1,63 @@
+# The crawler, its database and a synthetic web to crawl, all offline. `docker compose up --build -d`, then
+# seed it through http://localhost:8080 and watch what the sites saw on http://localhost:8081/log.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/crawler
+    volumes:
+      - crawl-data:/data            # WARC files survive a restart, like the database
+    depends_on:
+      postgres: { condition: service_healthy }
+      web: { condition: service_healthy }
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 768m
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: crawler
+      POSTGRES_USER: crawler
+      POSTGRES_PASSWORD: crawler
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crawler -d crawler"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 512m
+
+  # Eight fake websites in one container: every host name below is a network alias of it, so the crawler's
+  # DNS lookups and HTTP requests never leave the compose network.
+  web:
+    image: eclipse-temurin:25.0.5.1_2-jdk-noble
+    command: ["java", "-Xmx128m", "/app/SyntheticWeb.java"]
+    volumes:
+      - ./synthetic-web:/app:ro
+    ports:
+      - "8081:8081"                 # inspection: /log, /reset, /bump
+    networks:
+      default:
+        aliases:
+          - news.example.com
+          - blog.example.org
+          - mirror.example.org
+          - docs.example.com
+          - shop.example.net
+          - calendar.example.org
+          - slow.example.net
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8081 && printf 'GET /health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 384m
+
+volumes:
+  crawl-data:

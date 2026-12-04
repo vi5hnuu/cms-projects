@@ -1,0 +1,46 @@
+# Six identical nodes in three zones (two per zone). `docker compose up --build`, then any node on
+# http://localhost:8081 ... 8086 accepts any request. Each node's log files live in its container's /data,
+# so `docker compose stop n5` / `start n5` keeps them; `docker compose down` removes them.
+x-node: &node
+  # Built once (by n1); the other five run the same local image.
+  image: kv-store:1.0.0
+  pull_policy: never
+  healthcheck:
+    # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /admin/health HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q ok <&3"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+  mem_limit: 320m
+
+x-env: &env
+  KV_CLUSTER: n1@zone-a=http://n1:8080,n2@zone-a=http://n2:8080,n3@zone-b=http://n3:8080,n4@zone-b=http://n4:8080,n5@zone-c=http://n5:8080,n6@zone-c=http://n6:8080
+  KV_DATA_DIR: /data
+
+services:
+  n1:
+    <<: *node
+    build: .
+    pull_policy: build
+    environment: { <<: *env, KV_NODE_ID: n1 }
+    ports: ["8081:8080"]
+  n2:
+    <<: *node
+    environment: { <<: *env, KV_NODE_ID: n2 }
+    ports: ["8082:8080"]
+  n3:
+    <<: *node
+    environment: { <<: *env, KV_NODE_ID: n3 }
+    ports: ["8083:8080"]
+  n4:
+    <<: *node
+    environment: { <<: *env, KV_NODE_ID: n4 }
+    ports: ["8084:8080"]
+  n5:
+    <<: *node
+    environment: { <<: *env, KV_NODE_ID: n5 }
+    ports: ["8085:8080"]
+  n6:
+    <<: *node
+    environment: { <<: *env, KV_NODE_ID: n6 }
+    ports: ["8086:8080"]

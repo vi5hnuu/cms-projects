@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: rate-limiter
+  threads:
+    virtual:
+      enabled: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      # The limiter's budget (article 270): past this, the request fails open instead of waiting.
+      timeout: 20ms
+      connect-timeout: 500ms
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    redis:
+      enabled: false   # the service stays up (failing open) when Redis is down
+
+ratelimit:
+  rules: classpath:rules/cropwell.yaml
+  store: redis
+  trust-forwarded-for: false
+  api-keys:
+    - key: k_7f3a
+      account: acct_2209
+      plan: free
+    - key: k_9c21
+      account: acct_2209
+      plan: free
+    - key: k_p100
+      account: acct_3105
+      plan: pro

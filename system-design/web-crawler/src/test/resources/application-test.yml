@@ -1,0 +1,8 @@
+crawler:
+  autostart: false          # the tests drive the crawl with CrawlDriver and a test clock
+  data-dir: target/it-data
+  host-url-budget: 25       # small, so the calendar trap runs out quickly
+  max-depth: 40             # so the budget, not the depth limit, is what stops the calendar
+logging:
+  level:
+    com.example.crawler: warn

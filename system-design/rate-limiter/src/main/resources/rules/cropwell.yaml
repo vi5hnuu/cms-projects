@@ -1,0 +1,33 @@
+# Cropwell's rules (articles 268-270): every matching rule must pass.
+# Kinds: token_bucket {rate_per_s, burst} (stored as GCRA), sliding_window {limit, window_s},
+# fixed_window {limit, window: second|minute|hour|day}. per: key, account or ip64.
+- name: free-renders
+  match: {plan: free, endpoint: renders}
+  per: key                       # one bucket per API key
+  token_bucket: {rate_per_s: 5, burst: 20}
+- name: pro-renders
+  match: {plan: pro, endpoint: renders}
+  per: key
+  token_bucket: {rate_per_s: 50, burst: 200}
+- name: free-uploads
+  match: {plan: free, endpoint: uploads}
+  per: key
+  sliding_window: {limit: 60, window_s: 60}
+- name: pro-uploads
+  match: {plan: pro, endpoint: uploads}
+  per: key
+  sliding_window: {limit: 600, window_s: 60}
+- name: account-daily
+  match: {plan: free}
+  per: account                   # all of the account's keys together
+  fixed_window: {limit: 10000, window: day}
+- name: anonymous
+  match: {authenticated: false}
+  per: ip64
+  token_bucket: {rate_per_s: 2, burst: 10}
+  shadow: true                   # count and report, don't refuse yet
+- name: sign-in
+  match: {endpoint: sign-in}
+  per: ip64
+  token_bucket: {rate_per_s: 0.2, burst: 5}
+  fail_mode: closed              # a security limit: strict local limit when Redis is down
