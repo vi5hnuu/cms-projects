@@ -1,0 +1,40 @@
+# One session server and its op log. `docker compose up --build -d`, then
+# ws://localhost:8080/v1/socket for editing and http://localhost:8080/v1/documents/d-runbook to read.
+services:
+  app:
+    build: .
+    image: collab-editor:1.0.0
+    ports: ["8080:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/collab
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m
+
+  # The op log: documents (owner_epoch, latest_seq), doc_updates, doc_snapshots, roles, client IDs.
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: collab
+      POSTGRES_USER: collab
+      POSTGRES_PASSWORD: collab
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "collab", "-d", "collab"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
+  # A tiny editor client for the README walkthrough: docker compose run --rm client <user> <client_id> ...
+  client:
+    image: node:24.23.0-alpine
+    profiles: ["demo"]
+    volumes:
+      - ./demo:/demo:ro
+    entrypoint: ["node", "/demo/client.mjs"]

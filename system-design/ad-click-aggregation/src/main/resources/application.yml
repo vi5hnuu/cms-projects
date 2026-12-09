@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: ad-click-aggregation
+  datasource:
+    url: jdbc:postgresql://localhost:5432/adclicks
+    username: adclicks
+    password: adclicks
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      acks: all            # idempotent producer: a retry never adds a copy
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      isolation-level: read_committed   # never see rows of an aborted aggregator transaction
+      key-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.ByteArrayDeserializer
+    streams:
+      application-id: ad-click-aggregator
+      properties:
+        processing.guarantee: exactly_once_v2
+        default.timestamp.extractor: com.example.adclicks.ClickTimestamps
+        # Changelogs of window stores are deleted by record time (window time + 1 day by default). The demo's
+        # clicks are weeks old, so keep them for 400 days or a restore after a crash would find nothing.
+        windowstore.changelog.additional.retention.ms: 34560000000
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -1,0 +1,109 @@
+spring:
+  application:
+    name: notification-system
+  task:
+    scheduling:
+      pool:
+        size: 3              # outbox relay, scheduler and sweeper each get a thread
+  datasource:
+    url: jdbc:postgresql://localhost:5432/notify
+    username: notify
+    password: notify
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        # The relay must not hang on an unreachable broker (default 60 s); rows wait in the outbox.
+        max.block.ms: 1000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 50
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+notify:
+  # The type catalog (article 292): callers name a type, the platform decides channels and timing.
+  types:
+    "[order.courier_near]":
+      category: order_updates
+      priority: high
+      channels: [push]
+      fallback: sms             # only if no push is allowed
+      quiet-hours: ignore
+      ttl: 15m
+      variables: [courier, eta_minutes]
+    "[security.sign_in_code]":
+      category: security
+      priority: high
+      channels: [sms]
+      quiet-hours: ignore
+      ttl: 10m
+      variables: [code]
+    "[order.delivered]":
+      category: order_updates
+      priority: normal
+      channels: [push, email]
+      quiet-hours: ignore
+      ttl: 1d
+      variables: [order_id]
+    "[offer.weekly]":
+      category: offers
+      priority: bulk
+      channels: [push, email]
+      quiet-hours: defer        # held until the local quiet window ends
+      ttl: 2d
+      variables: [week]
+  # Templates per type, channel and locale; the locale falls back de-AT -> de -> en (article 294).
+  templates:
+    "[order.courier_near]":
+      push:
+        de: "{courier} ist gleich bei dir (noch {eta_minutes} Min.)"
+        en: "{courier} is almost at your door ({eta_minutes} min)"
+      sms:
+        de: "Larkspur: {courier} ist in {eta_minutes} Min. da."
+        en: "Larkspur: {courier} arrives in {eta_minutes} min."
+    "[security.sign_in_code]":
+      sms:
+        de: "Dein Larkspur-Code: {code}. Er gilt 10 Minuten."
+        en: "Your Larkspur code is {code}. It expires in 10 minutes."
+    "[order.delivered]":
+      push:
+        de: "Deine Box {order_id} ist da."
+        en: "Your box {order_id} has been delivered."
+      email:
+        de: "Deine Box {order_id} wurde geliefert."
+        en: "Your box {order_id} was delivered."
+    "[offer.weekly]":
+      push:
+        de: "Woche {week}: neue Rezepte sind da."
+        en: "Week {week}: new recipes are in."
+      email:
+        de: "Woche {week}: unsere Angebote für dich."
+        en: "Week {week}: this week's offers for you."
+  # Per-provider token buckets, sends per second (FCM's real default is 600,000 a minute per project).
+  provider-rates:
+    apns: 500
+    fcm: 500
+    sms: 100
+    email: 200

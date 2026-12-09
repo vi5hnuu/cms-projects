@@ -1,0 +1,21 @@
+# One wallet service: four partitions in one process, each with its own event log and snapshot
+# in the "wallet-data" volume. `docker compose up --build -d`, then http://localhost:8148.
+services:
+  wallet:
+    build: .
+    image: wallet:1.0.0
+    environment:
+      WALLET_DATA_DIR: /data
+    volumes:
+      - wallet-data:/data
+    ports: ["8148:8080"]
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 384m
+
+volumes:
+  wallet-data:

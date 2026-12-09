@@ -1,0 +1,6 @@
+feed:
+  # Tests run the outbox relay and the fan-out worker by hand.
+  workers: false
+  # Small thresholds so a test can move a page across them with a few follows.
+  pull-above: 3
+  push-below: 2

@@ -1,0 +1,7 @@
+notify:
+  provider-rates:
+    fcm: 30          # slow enough that a bulk backlog lasts ~10 s in LanesIT
+logging:
+  level:
+    org.apache.kafka: warn
+    org.springframework.kafka: warn

@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: news-feed
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/feed
+    username: feed
+    password: feed
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+feed:
+  # Pages switch to pull above pull-above followers and back to push only below push-below (article 296).
+  pull-above: 100000
+  push-below: 80000
+  # The outbox relay and the fan-out worker poll every 200 ms. Tests turn them off and run them by hand.
+  workers: true

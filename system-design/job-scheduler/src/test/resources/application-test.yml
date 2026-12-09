@@ -1,0 +1,3 @@
+scheduler:
+  loops:
+    enabled: false   # tests call FireStep.fire and WebhookDispatcher.dispatchDue themselves

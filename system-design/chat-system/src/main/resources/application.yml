@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: chat-system
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/chat
+    username: chat
+    password: chat
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+# Each gateway instance needs its own ID: the registry stores it, and deliveries for its
+# devices are published on the Redis channel deliver:<id>.
+chat:
+  gateway-id: gw-1

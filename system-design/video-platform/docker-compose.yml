@@ -1,0 +1,49 @@
+# API + workers (one Spring Boot app with ffmpeg), PostgreSQL for metadata and the job graph, and SeaweedFS as
+# the S3-compatible object store. Clients upload parts to, and play from, the store directly on port 8333.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/video
+      STORAGE_ENDPOINT: http://storage:8333          # inside the compose network
+      STORAGE_PUBLIC_ENDPOINT: http://localhost:8333 # what clients use; signed part URLs carry this host
+    depends_on:
+      postgres: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    mem_limit: 1g                                    # JVM + up to two ffmpeg encodes
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: video
+      POSTGRES_USER: video
+      POSTGRES_PASSWORD: video
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U video -d video"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
+  storage:
+    image: chrislusf/seaweedfs:4.57
+    command: ["mini", "-dir=/data", "-s3.config=/etc/seaweedfs/s3.json", "-admin.ui=false",
+              "-mq.broker=false", "-s3.port.iceberg=0", "-s3.port.lance=0"]
+    volumes:
+      - ./storage/s3.json:/etc/seaweedfs/s3.json:ro  # app credentials; anonymous may only read the media bucket
+    ports:
+      - "8333:8333"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8333/healthz"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 512m

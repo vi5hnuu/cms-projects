@@ -1,0 +1,13 @@
+# One partition with one VLQR book. `docker compose up --build`, then http://localhost:8080
+services:
+  exchange:
+    build: .
+    image: exchange:1.0.0
+    ports: ["8080:8080"]
+    healthcheck:
+      # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    mem_limit: 384m

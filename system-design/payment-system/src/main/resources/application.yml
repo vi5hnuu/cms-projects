@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: payment-system
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payments
+    username: payments
+    password: payments
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+psp:
+  # Empty: the fake PSP inside this app (http://localhost:<port>/fake-psp).
+  base-url: ""
+  timeout: 5s
+  # Standard Webhooks secrets ("whsec_" + base64), comma-separated. Two during a rotation: new, then old.
+  # Demo values only; a real secret comes from a secret store.
+  webhook-secrets: whsec_cHNwLWVuZHBvaW50LXNlY3JldC0yMDI2LTEy,whsec_cHNwLWVuZHBvaW50LXNlY3JldC0yMDI2LTA2
+
+fake-psp:
+  signing-secret: whsec_cHNwLWVuZHBvaW50LXNlY3JldC0yMDI2LTEy
+  # Empty: this app's own /psp/events.
+  webhook-url: ""
+  # Every webhook is delivered this many times, as at-least-once delivery allows.
+  webhook-copies: 2
+
+# The daily reconciliation job (06:00 UTC). Tests turn scheduling off and run the job by hand.
+app:
+  scheduling: true

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: file-sync
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/filesync
+    username: filesync
+    password: filesync
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+filesync:
+  versions-kept: P30D   # an old revision stays restorable this long after it is replaced
+  gc-grace: P7D         # the collector never deletes a block touched within this period
+  gc-every: PT1H        # how often the collector sweeps every namespace
+  scheduling: true      # tests turn the collector's timer off and call it by hand

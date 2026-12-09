@@ -1,0 +1,64 @@
+# Two gateways (each also runs the message service), PostgreSQL and Redis.
+# `docker compose up --build`, then gateways on ws://localhost:8081/v1/socket and ws://localhost:8082/v1/socket.
+x-gateway: &gateway
+  build: .
+  image: chat-system-app:latest
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  healthcheck:
+    # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+  mem_limit: 512m
+
+services:
+  gw1:
+    <<: *gateway
+    ports:
+      - "8081:8080"
+    environment:
+      CHAT_GATEWAY_ID: gw-1
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chat
+      SPRING_DATA_REDIS_HOST: redis
+
+  gw2:
+    <<: *gateway
+    ports:
+      - "8082:8080"
+    environment:
+      CHAT_GATEWAY_ID: gw-2
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/chat
+      SPRING_DATA_REDIS_HOST: redis
+
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: chat
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: chat
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chat"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+
+  redis:
+    image: redis:8.12.0
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 128m
+
+  # A tiny device app for the README walkthrough: docker compose run --rm client <gateway> <device> ...
+  client:
+    image: node:24.23.0-alpine
+    profiles: ["demo"]
+    volumes:
+      - ./demo:/demo:ro
+    entrypoint: ["node", "/demo/chat.mjs"]

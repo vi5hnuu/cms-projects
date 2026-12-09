@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: video-platform
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5432/video
+    username: video
+    password: video
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+storage:
+  endpoint: http://localhost:8333          # how the app reaches the object store
+  public-endpoint: http://localhost:8333   # how clients reach it: part URLs and playback URLs use this host
+  access-key: video-app
+  secret-key: video-app-secret
+
+# Two worker loops pull jobs in this process. Tests turn them off and run jobs one at a time.
+worker:
+  enabled: true

@@ -1,0 +1,3 @@
+# Tests run jobs one at a time with Worker.runOnce, against a clock they move.
+worker:
+  enabled: false

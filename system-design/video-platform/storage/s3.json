@@ -1,0 +1,6 @@
+{
+  "identities": [
+    {"name": "app", "credentials": [{"accessKey": "video-app", "secretKey": "video-app-secret"}], "actions": ["Admin", "Read", "Write", "List", "Tagging"]},
+    {"name": "anonymous", "actions": ["Read:media"]}
+  ]
+}

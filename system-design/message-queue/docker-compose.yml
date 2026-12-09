@@ -1,0 +1,47 @@
+# Three brokers holding one partition, payments.events-7: broker1 leads (fixed), broker2 and broker3 follow.
+# `docker compose up --build -d`, then broker1 on http://localhost:8231, broker2 on :8232, broker3 on :8233.
+x-broker: &broker
+  # Built once (by broker1); the others run the same local image.
+  image: message-queue:1.0.0
+  pull_policy: never
+  environment: &env
+    MQ_LEADER_ID: "1"
+    MQ_REPLICAS: "1,2,3"
+    MQ_LEADER_URL: http://broker1:8080
+    MQ_DATA_DIR: /data/payments.events-7
+    MQ_MIN_INSYNC_REPLICAS: "2"
+    # 10 s instead of Kafka's 30 s, so the walkthrough doesn't wait long.
+    MQ_REPLICA_LAG_TIME_MAX_MS: "10000"
+  healthcheck:
+    # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+  mem_limit: 384m
+
+services:
+  broker1:
+    <<: *broker
+    build: .
+    pull_policy: build
+    environment: { <<: *env, MQ_BROKER_ID: "1" }
+    volumes: ["broker1-data:/data"]
+    ports: ["8231:8080"]
+  broker2:
+    <<: *broker
+    environment: { <<: *env, MQ_BROKER_ID: "2" }
+    volumes: ["broker2-data:/data"]
+    ports: ["8232:8080"]
+    depends_on: { broker1: { condition: service_started } }
+  broker3:
+    <<: *broker
+    environment: { <<: *env, MQ_BROKER_ID: "3" }
+    volumes: ["broker3-data:/data"]
+    ports: ["8233:8080"]
+    depends_on: { broker1: { condition: service_started } }
+
+volumes:
+  broker1-data:
+  broker2-data:
+  broker3-data:

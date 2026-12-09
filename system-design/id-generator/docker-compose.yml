@@ -1,0 +1,44 @@
+# Two ID nodes in region 1 sharing one lease store. `docker compose up --build`, then
+# http://localhost:8131 and http://localhost:8132 each hold a different leased node number.
+x-node: &node
+  # Built once (by node1); node2 runs the same local image.
+  image: id-generator:1.0.0
+  pull_policy: never
+  environment:
+    SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ids
+    IDGEN_REGION: "1"
+  depends_on:
+    postgres: { condition: service_healthy }
+  healthcheck:
+    # The JRE image has no curl; bash's /dev/tcp can send the request (sh can't).
+    test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /actuator/health/liveness HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+  mem_limit: 384m
+
+services:
+  node1:
+    <<: *node
+    build: .
+    pull_policy: build
+    hostname: node1
+    ports: ["8131:8080"]
+  node2:
+    <<: *node
+    hostname: node2
+    ports: ["8132:8080"]
+
+  # The lease store: the id_workers table, touched at start-up and every 10 s per node, never per ID.
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_DB: ids
+      POSTGRES_USER: ids
+      POSTGRES_PASSWORD: ids
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "ids", "-d", "ids"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
