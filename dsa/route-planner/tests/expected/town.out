@@ -1,0 +1,15 @@
+map: 50 towns, 71 roads, top speed 100 km/h
+components 3: 47 2 1
+route 17 -> 24: time 164412 ms (dijkstra 164412 ms)
+  expanded: dijkstra 38, a-star 16
+  path 17 25 26 27 28 29 30 31 32 24
+route 1 -> 48: time 319416 ms (dijkstra 319416 ms)
+  expanded: dijkstra 44, a-star 36
+  path 1 2 3 11 19 27 28 29 30 31 32 40 48
+route 1 -> 49: unreachable (dijkstra expanded 47, a-star expanded 47)
+avoid 28-29: 17 -> 24 time 217296 ms (+52884), a-star expanded 33
+tallest load 17 -> 24: 370 cm
+truck 370 cm 17 -> 24: time 179964 ms, path 17 25 26 27 28 29 30 31 23 24
+truck 380 cm 17 -> 24: no route
+cable: 47 roads, 18439 m
+memory: start 208 B, to+ms+rid 2272 B, coordinates 816 B

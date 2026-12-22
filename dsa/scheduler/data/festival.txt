@@ -1,0 +1,60 @@
+# A weekend festival at a small arts centre.
+
+# Set-up tasks (hours) and the rules between them.
+workers 2
+task 1 3 permits
+task 2 4 stage
+task 3 2 lights
+task 4 3 sound
+task 5 2 posters
+task 6 1 tickets
+task 7 3 rehearse
+task 8 1 doors
+dep 1 2
+dep 2 3
+dep 2 4
+dep 1 5
+dep 5 6
+dep 3 7
+dep 4 7
+dep 7 8
+dep 6 8
+
+# Rooms and workshops: each workshop runs on day 1 or day 2 (minutes from midnight).
+room 1 12
+room 2 30
+room 3 20
+#        id tutor size start end
+workshop 1  1     18   600   720
+workshop 2  1     10   660   780
+workshop 3  2     25   600   690
+workshop 4  2     12   690   780
+workshop 5  3     8    630   750
+workshop 6  3     15   720   840
+workshop 7  4     28   600   660
+workshop 8  5     35   840   900
+notboth 3 1 7 1
+pin 6 1
+
+# Paid one-day gigs for the crews: deadline day and pay.
+crews 2
+gig 1 1 50
+gig 2 2 80
+gig 3 1 70
+gig 4 1 60
+gig 5 3 40
+gig 6 2 30
+gig 7 3 90
+
+# The main hall's calendar (minutes from midnight).
+book 540 600
+book 600 660
+book 630 700
+book 720 780
+blocks
+free 540 30
+free 540 90
+cancel 2
+blocks
+free 540 60
+cancel 3

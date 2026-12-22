@@ -1,0 +1,51 @@
+> stats
+docs 30, words 190, postings 339, positions 365, trie nodes 614
+> and bread oven
+1 4 6 11 12 20
+> and warm water oven
+2
+> or shed kitchen
+3 7 9 15 23 29
+> and tomato bread
+(none)
+> phrase warm oven
+1@4 11@4
+> phrase the bread
+6@6 7@1 12@1 20@0
+> phrase side shoots of the tomato
+17@3 25@3
+> prefix ba 5
+baker(2) baking(2) bake(1) barrels(1)
+> prefix com 3
+compost(3) community(1)
+> prefix t 4
+the(44) tomato(4) two(3) than(2)
+> prefix zz 3
+(none)
+> top 3 bread oven
+1:2.791 4:2.791 11:2.694
+> top 3 warm water
+8:5.171 2:4.218 5:2.353
+> top 5 tomato plants
+17:4.473 25:4.473 5:2.082 3:2.009
+> fuzzy bred
+bread (distance 1)
+> fuzzy tomatos
+tomato (distance 1)
+> fuzzy kitchin
+kitchen (distance 1)
+> fuzzy compst
+compost (distance 1)
+> dupes 3 1/2
+1 11
+17 25
+> dupes 3 9/10
+17 25
+> add Fresh rye bread and warm soup are served in the kitchen after the harvest.
+added doc 31
+> and bread kitchen
+7 31
+> top 3 bread kitchen
+7:2.928 31:2.651 27:1.679
+> stats
+docs 31, words 193, postings 352, positions 379, trie nodes 625

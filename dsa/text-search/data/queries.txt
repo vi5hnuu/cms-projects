@@ -1,0 +1,26 @@
+# Each line is one command; lines starting with # are skipped.
+stats
+and bread oven
+and warm water oven
+or shed kitchen
+and tomato bread
+phrase warm oven
+phrase the bread
+phrase side shoots of the tomato
+prefix ba 5
+prefix com 3
+prefix t 4
+prefix zz 3
+top 3 bread oven
+top 3 warm water
+top 5 tomato plants
+fuzzy bred
+fuzzy tomatos
+fuzzy kitchin
+fuzzy compst
+dupes 3 1/2
+dupes 3 9/10
+add Fresh rye bread and warm soup are served in the kitchen after the harvest.
+and bread kitchen
+top 3 bread kitchen
+stats

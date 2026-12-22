@@ -1,0 +1,40 @@
+== tasks: 8 tasks, 9 rules
+order: 1 2 3 4 5 6 7 8
+critical path: 14 h: permits stage sound rehearse doors
+task          start  finish  latest  slack
+ 1 permits        0       3       0      0
+ 2 stage          3       7       3      0
+ 3 lights         7       9       8      1
+ 4 sound          7      10       7      0
+ 5 posters        3       5      10      7
+ 6 tickets        5       6      12      7
+ 7 rehearse      10      13      10      0
+ 8 doors         13      14      13      0
+2 workers, longest remaining path first: finish at 14 h
+  worker 1: 1[0-3] 2[3-7] 4[7-10] 7[10-13] 8[13-14]
+  worker 2: 5[3-5] 6[5-6] 3[7-9]
+== workshops: 8 workshops, 2 days
+rules: 2 tutor clashes, 1 not-both rules, 1 pins
+plan:   1:1 2:2 3:1 4:1 5:2 6:1 7:2 8:1
+forced: 1:- 2:- 3:- 4:- 5:2 6:1 7:- 8:-
+== rooms, day 1: 5 workshops, at most 2 at once
+placed: 1->3 3->2 4->1 6->3
+turned away: 8
+== rooms, day 2: 3 workshops, at most 2 at once
+placed: 7->2 5->1 2->3
+turned away: none
+== gigs: 7 one-day gigs, 2 crews per day
+pay 370 from 6 gigs
+days: 2@2 3@1 4@1 5@3 6@2 7@3
+== main hall calendar: 11 lines
+book 540 600: booking #1
+book 600 660: booking #2
+book 630 700: refused, clashes with #2
+book 720 780: booking #4
+blocks: 2 from 3 bookings
+free 540 30: from 660
+free 540 90: from 780
+cancel #2: freed 600 660
+blocks: 2 from 2 bookings
+free 540 60: from 600
+cancel #3: not active

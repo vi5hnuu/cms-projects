@@ -1,0 +1,2 @@
+# the golden outputs of the tests are data, not build output (the top-level .gitignore ignores *.out)
+!/*/tests/expected/*.out
